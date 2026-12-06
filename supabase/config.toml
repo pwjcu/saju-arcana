@@ -1,0 +1,20 @@
+project_id = "saju-arcana"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+
+[functions.generate-tarot-card]
+verify_jwt = true
+
+[functions.analyze-compatibility]
+verify_jwt = true
