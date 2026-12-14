@@ -8,6 +8,7 @@ import {
   getAnnualPillar,
 } from '../src/engine/manseEngine.ts';
 import { analyzeSaju, detectShinsal, scoreFengShuiSelection } from '../src/engine/sajuAnalyzer.ts';
+import { getGongmangBranches, getTwelveUnseong } from '../src/data/deepMyeongriData.ts';
 import { buildTarotCardPrompt } from '../src/engine/tarotPromptBuilder.ts';
 import { analyzeCompatibility } from '../src/engine/compatibilityEngine.ts';
 import {
@@ -226,4 +227,34 @@ test('12. True ELO delta gives 0 on draw and resolves tie-breakers accurately', 
   const r3 = resolveBattleRound(3, d0[2], d0[2], 0, 0);
   const allDraws = resolveMatchWinner([r1, r2, r3]);
   assert.equal(allDraws.winner, 'draw');
+});
+
+test('13. Classical 12-Unseong and 60-Gapja Gongmang match authoritative tables', () => {
+  // 甲 장생=亥, 건록=寅, 제왕=卯
+  assert.equal(getTwelveUnseong('甲', '亥').name, '장생');
+  assert.equal(getTwelveUnseong('甲', '寅').name, '건록');
+  assert.equal(getTwelveUnseong('甲', '卯').name, '제왕');
+  // 癸 (음간 역행) 장생=卯, 건록=子
+  assert.equal(getTwelveUnseong('癸', '卯').name, '장생');
+  assert.equal(getTwelveUnseong('癸', '子').name, '건록');
+
+  // 甲子旬 공망 = 戌·亥; 甲戌旬 공망 = 申·酉
+  assert.deepEqual(getGongmangBranches('甲', '子'), ['戌', '亥']);
+  assert.deepEqual(getGongmangBranches('癸', '酉'), ['戌', '亥']);
+  assert.deepEqual(getGongmangBranches('甲', '戌'), ['申', '酉']);
+});
+
+test('14. Classical Daeun (대운) direction, cycles, and deepReading populate accurately', () => {
+  // 1995 = 乙亥(음년) -> 남명 역행(backward), 여명 순행(forward)
+  const male = calculateManse({ year: 1995, month: 12, day: 14, hour: 7, minute: 30, gender: 'male' }, 2026);
+  const female = calculateManse({ year: 1995, month: 12, day: 14, hour: 7, minute: 30, gender: 'female' }, 2026);
+  assert.equal(male.daeunDirection, 'backward');
+  assert.equal(female.daeunDirection, 'forward');
+  assert.equal(male.daeunCycles.length, 8);
+  assert.ok(male.daeunStartAge >= 1 && male.daeunStartAge <= 10);
+
+  const analysis = analyzeSaju(male, 'INTJ');
+  assert.ok(analysis.deepReading.jeokcheonsu.classicQuote.length > 5);
+  assert.ok(analysis.deepReading.johuGuidanceKo.includes('겨울'));
+  assert.ok(analysis.deepReading.cuteSpiritNameKo.length > 2);
 });

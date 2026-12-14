@@ -39,6 +39,14 @@ export interface Pillar {
   branchMeta: BranchMeta;
 }
 
+export interface DaeunCycle {
+  index: number;
+  startAge: number;
+  endAge: number;
+  pillar: Pillar;
+  isCurrent: boolean;
+}
+
 export interface ManseResult {
   yearPillar: Pillar;
   monthPillar: Pillar;
@@ -55,6 +63,9 @@ export interface ManseResult {
   seunYear: number;
   seunPillar: Pillar;
   seunZodiacKo: string;
+  daeunDirection: 'forward' | 'backward';
+  daeunStartAge: number;
+  daeunCycles: DaeunCycle[];
   birthSummary: string;
 }
 
@@ -311,6 +322,44 @@ export function calculateManse(input: BirthInput, targetSeunYear = 2026): ManseR
   }
 
   const seunPillar = getAnnualPillar(targetSeunYear);
+
+  // 5. Classical Daeun (대운 — 10-year major luck cycles, Section 26)
+  // 양년 남명 / 음년 여명 -> 순행 (forward); 음년 남명 / 양년 여명 -> 역행 (backward)
+  const yearIsYang = yearPillar.stemMeta.yinYang === 'yang';
+  const daeunDirection: 'forward' | 'backward' =
+    (yearIsYang && input.gender !== 'female') || (!yearIsYang && input.gender === 'female')
+      ? 'forward'
+      : 'backward';
+
+  // Time difference to next (forward) or previous (backward) month-opening 절기 -> 3 days = 1 year
+  let diffMinutes = 15 * 24 * 60; // safe mid-month fallback
+  if (daeunDirection === 'forward') {
+    const nextTerm = allTerms.find((t) => t.mins > utc9Mins);
+    if (nextTerm) diffMinutes = nextTerm.mins - utc9Mins;
+  } else {
+    const prevTerms = allTerms.filter((t) => t.mins <= utc9Mins);
+    const prevTerm = prevTerms[prevTerms.length - 1];
+    if (prevTerm) diffMinutes = utc9Mins - prevTerm.mins;
+  }
+  const daeunStartAge = Math.max(1, Math.min(10, Math.round(diffMinutes / (3 * 24 * 60)) || 1));
+
+  // Korean age estimate relative to targetSeunYear for highlighting current Daeun cycle
+  const currentAge = Math.max(1, targetSeunYear - year + 1);
+  const step = daeunDirection === 'forward' ? 1 : -1;
+  const daeunCycles: DaeunCycle[] = Array.from({ length: 8 }, (_, idx) => {
+    const shift = (idx + 1) * step;
+    const p = makePillar(monthPillar.stemMeta.index + shift, monthPillar.branchMeta.index + shift);
+    const startAge = daeunStartAge + idx * 10;
+    const endAge = startAge + 9;
+    return {
+      index: idx + 1,
+      startAge,
+      endAge,
+      pillar: p,
+      isCurrent: currentAge >= startAge && currentAge <= endAge,
+    };
+  });
+
   const pad = (n: number) => String(n).padStart(2, '0');
   const timeText = isTimeUnknown ? '시간 미상(삼주)' : `${pad(rawHour)}:${pad(rawMinute)}`;
 
@@ -330,6 +379,9 @@ export function calculateManse(input: BirthInput, targetSeunYear = 2026): ManseR
     seunYear: targetSeunYear,
     seunPillar,
     seunZodiacKo: seunPillar.branchMeta.zodiacKo,
+    daeunDirection,
+    daeunStartAge,
+    daeunCycles,
     birthSummary: `${year}.${pad(month)}.${pad(day)} ${timeText}`,
   };
 }

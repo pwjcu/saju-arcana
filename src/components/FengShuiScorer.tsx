@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Compass, Sparkles } from 'lucide-react-native';
 import { ELEMENT_META, type FiveElement } from '../data/myeongriReference.ts';
 import { scoreFengShuiSelection, type FengShuiProfile } from '../engine/sajuAnalyzer.ts';
-import { COLORS, RADIUS } from '../theme/tokens.ts';
+import { COLORS, FONT, RADIUS } from '../theme/tokens.ts';
 
 interface FengShuiScorerProps {
   profile: FengShuiProfile;
@@ -16,18 +16,18 @@ const CHOICE_GROUPS: Array<{
 }> = [
   {
     key: 'outfitColorElement',
-    label: '오늘의 스타일 / 옷 색깔',
+    label: '👗 오늘 입은 옷 색깔',
     options: [
-      { el: 'wood', text: '그린·올리브' },
-      { el: 'fire', text: '레드·오렌지' },
-      { el: 'earth', text: '베이지·브라운' },
+      { el: 'wood', text: '그린·민트' },
+      { el: 'fire', text: '피치·레드' },
+      { el: 'earth', text: '베이지·크림' },
       { el: 'metal', text: '화이트·실버' },
-      { el: 'water', text: '블랙·네이비' },
+      { el: 'water', text: '네이비·블랙' },
     ],
   },
   {
     key: 'directionElement',
-    label: '책상 / 침대 머리 방향',
+    label: '🧭 책상 · 침대 머리 방향',
     options: [
       { el: 'wood', text: '동쪽' },
       { el: 'fire', text: '남쪽' },
@@ -38,23 +38,23 @@ const CHOICE_GROUPS: Array<{
   },
   {
     key: 'itemElement',
-    label: '자주 지니는 소품',
+    label: '👜 자주 지니는 행운 소품',
     options: [
       { el: 'wood', text: '화분·우드' },
-      { el: 'fire', text: '무드등·가죽' },
+      { el: 'fire', text: '캔들·가죽지갑' },
       { el: 'earth', text: '도자기·원석' },
-      { el: 'metal', text: '메탈시계·은반지' },
-      { el: 'water', text: '크리스탈·유리' },
+      { el: 'metal', text: '은반지·시계' },
+      { el: 'water', text: '유리·실크' },
     ],
   },
   {
     key: 'regionElement',
-    label: '선호 지역 / 생활 환경',
+    label: '🏡 살고 있거나 가고 싶은 곳',
     options: [
       { el: 'wood', text: '숲·공원(성수/강원)' },
-      { el: 'fire', text: '남향 도심(강남/부산)' },
+      { el: 'fire', text: '햇살 도심(강남/부산)' },
       { el: 'earth', text: '산자락·평지(분당)' },
-      { el: 'metal', text: '금융·오피스(여의도/판교)' },
+      { el: 'metal', text: '깔끔한 서쪽(여의도/판교)' },
       { el: 'water', text: '강변·바다(한강/제주)' },
     ],
   },
@@ -78,10 +78,10 @@ export function FengShuiScorer({ profile }: FengShuiScorerProps) {
       <View style={styles.scoreCard}>
         <View style={styles.scoreLeft}>
           <View style={styles.rowGap}>
-            <Compass size={16} color={COLORS.gold} />
-            <Text style={styles.scoreLabel}>실시간 사주 풍수 싱크로율</Text>
+            <Compass size={16} color={COLORS.primary} />
+            <Text style={styles.scoreLabel}>오늘의 행운 풍수 점수</Text>
           </View>
-          <Text style={styles.gradeText}>{result.grade}</Text>
+          <Text style={styles.gradeText}>{result.grade} 🌸</Text>
           <Text style={styles.feedbackText}>{result.feedback}</Text>
         </View>
         <View style={styles.scoreCircle}>
@@ -92,27 +92,26 @@ export function FengShuiScorer({ profile }: FengShuiScorerProps) {
 
       {/* Recommended / Caution Quick Guide */}
       <View style={styles.guideGrid}>
-        <View style={[styles.guideBox, { borderColor: supMeta.color }]}>
-          <Text style={[styles.guideTitle, { color: supMeta.color }]}>
-            개운 추천 · {supMeta.ko}({supMeta.hanja})
+        <View style={[styles.guideBox, { backgroundColor: COLORS.bgTintMint, borderColor: '#BBE4CF' }]}>
+          <Text style={[styles.guideTitle, { color: COLORS.emerald }]}>
+            🍀 복을 부르는 {supMeta.ko}({supMeta.hanja})
           </Text>
-          <Text style={styles.guideLine}>색상: {profile.luckyColors.join(', ')}</Text>
-          <Text style={styles.guideLine}>방위: {profile.luckyDirection}</Text>
-          <Text style={styles.guideLine}>소품: {profile.luckyItems[0]}</Text>
+          <Text style={styles.guideLine}>추천 색: {profile.luckyColors.join(', ')}</Text>
+          <Text style={styles.guideLine}>좋은 방향: {profile.luckyDirection}</Text>
+          <Text style={styles.guideLine}>행운 물건: {profile.luckyItems[0]}</Text>
         </View>
-        <View style={[styles.guideBox, { borderColor: COLORS.crimson }]}>
-          <Text style={[styles.guideTitle, { color: COLORS.crimson }]}>
-            과다 주의 · {cauMeta.ko}({cauMeta.hanja})
+        <View style={[styles.guideBox, { backgroundColor: COLORS.bgTintPink, borderColor: COLORS.primarySoft }]}>
+          <Text style={[styles.guideTitle, { color: COLORS.primary }]}>
+            🌷 과하면 줄일 {cauMeta.ko}({cauMeta.hanja})
           </Text>
-          <Text style={styles.guideLine}>이미 강한 기운이므로</Text>
-          <Text style={styles.guideLine}>과한 {profile.avoidItems[0]} 배치는 피하세요</Text>
+          <Text style={styles.guideLine}>이미 넉넉한 기운이에요</Text>
+          <Text style={styles.guideLine}>과한 {profile.avoidItems[0]} 배치는 쉬어가세요</Text>
         </View>
       </View>
 
-      {/* Interactive Pickers */}
       <View style={styles.pickerHeader}>
-        <Sparkles size={14} color={COLORS.gold} />
-        <Text style={styles.pickerHeaderText}>내 생활 조합을 눌러 점수를 테스트해 보세요</Text>
+        <Sparkles size={15} color={COLORS.primary} />
+        <Text style={styles.pickerHeaderText}>버튼을 톡톡 눌러 내 조합 점수를 맞춰보세요</Text>
       </View>
 
       {CHOICE_GROUPS.map((group) => (
@@ -141,128 +140,61 @@ export function FengShuiScorer({ profile }: FengShuiScorerProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
+  container: { gap: 14 },
   scoreCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: COLORS.bgCard,
     borderRadius: RADIUS.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: COLORS.goldBorder,
-    padding: 14,
+    padding: 15,
   },
-  scoreLeft: {
-    flex: 1,
-    gap: 4,
-  },
-  rowGap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  scoreLabel: {
-    color: COLORS.goldSoft,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  gradeText: {
-    color: COLORS.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
-  },
-  feedbackText: {
-    color: COLORS.textSecondary,
-    fontSize: 12,
-    lineHeight: 17,
-  },
+  scoreLeft: { flex: 1, gap: 4 },
+  rowGap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  scoreLabel: { color: COLORS.primary, fontSize: 12, fontWeight: '800' },
+  gradeText: { color: COLORS.textPrimary, fontSize: 19, fontWeight: '900' },
+  feedbackText: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 19 },
   scoreCircle: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    backgroundColor: 'rgba(226,184,87,0.12)',
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    borderWidth: 2.5,
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scoreNumber: {
-    color: COLORS.goldSoft,
-    fontSize: 22,
-    fontWeight: '900',
-  },
-  scoreUnit: {
-    color: COLORS.textMuted,
-    fontSize: 10,
-    marginTop: -2,
-  },
-  guideGrid: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+  scoreNumber: { color: COLORS.primary, fontSize: 25, fontWeight: '900' },
+  scoreUnit: { color: COLORS.textMuted, fontSize: 11, fontWeight: '700', marginTop: -2 },
+  guideGrid: { flexDirection: 'row', gap: 8 },
   guideBox: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.03)',
     borderRadius: RADIUS.sm,
-    borderWidth: 1,
-    padding: 10,
-    gap: 3,
+    borderWidth: 1.2,
+    padding: 11,
+    gap: 4,
   },
-  guideTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  guideLine: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
-    lineHeight: 15,
-  },
-  pickerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  pickerHeaderText: {
-    color: COLORS.goldSoft,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  groupBox: {
-    gap: 6,
-  },
-  groupLabel: {
-    color: COLORS.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
+  guideTitle: { fontSize: 13, fontWeight: '900', marginBottom: 2 },
+  guideLine: { color: COLORS.textPrimary, fontSize: 12, lineHeight: 17 },
+  pickerHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  pickerHeaderText: { color: COLORS.textPrimary, fontSize: FONT.sm, fontWeight: '800' },
+  groupBox: { gap: 7 },
+  groupLabel: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgCard,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: COLORS.bg,
+    borderWidth: 1.2,
+    borderColor: COLORS.goldMuted,
   },
   chipActive: {
-    backgroundColor: 'rgba(226,184,87,0.2)',
-    borderColor: COLORS.gold,
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
-  chipText: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  chipTextActive: {
-    color: COLORS.goldSoft,
-    fontWeight: '800',
-  },
+  chipText: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '700' },
+  chipTextActive: { color: COLORS.white, fontWeight: '800' },
 });

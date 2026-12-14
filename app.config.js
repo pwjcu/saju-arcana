@@ -7,9 +7,9 @@ module.exports = {
     slug: 'saju-arcana',
     version: '1.0.0',
     orientation: 'portrait',
-    userInterfaceStyle: 'dark',
+    userInterfaceStyle: 'light',
     splash: {
-      backgroundColor: '#090D1A',
+      backgroundColor: '#FFF8F2',
     },
     ios: {
       supportsTablet: false,
@@ -18,7 +18,7 @@ module.exports = {
     android: {
       package: 'com.sajuarcana.app',
       adaptiveIcon: {
-        backgroundColor: '#090D1A',
+        backgroundColor: '#FFF8F2',
       },
     },
     web: {

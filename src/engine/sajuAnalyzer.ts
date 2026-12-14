@@ -11,7 +11,15 @@ import {
   type StemHanja,
   type TenGod,
 } from '../data/myeongriReference.ts';
-import type { ManseResult, Pillar } from './manseEngine.ts';
+import {
+  JEOKCHEONSU_BY_STEM,
+  getGongmangBranches,
+  getJohuGuidance,
+  getTwelveUnseong,
+  type JeokcheonsuInsight,
+  type UnseongMeta,
+} from '../data/deepMyeongriData.ts';
+import type { DaeunCycle, ManseResult, Pillar } from './manseEngine.ts';
 
 export type BloodType = 'A' | 'B' | 'O' | 'AB';
 
@@ -68,6 +76,18 @@ export interface FengShuiScoreResult {
   feedback: string;
 }
 
+export interface DeepSajuReading {
+  cuteSpiritNameKo: string;
+  dayUnseong: UnseongMeta;
+  monthUnseong: UnseongMeta;
+  gongmangBranches: readonly [BranchHanja, BranchHanja];
+  gongmangNoteKo: string;
+  jeokcheonsu: JeokcheonsuInsight;
+  johuGuidanceKo: string;
+  currentDaeun: DaeunCycle | null;
+  currentDaeunNoteKo: string;
+}
+
 export interface SajuAnalysis {
   manse: ManseResult;
   elementsPct: ElementsPct;
@@ -77,7 +97,7 @@ export interface SajuAnalysis {
   dominantTenGod: TenGod;
   tenGodCounts: Record<TenGod, number>;
   shinsalList: string[];
-  rarityPct: number; // Displayed as '조합 희소 지수' (formula-based profile rarity index, not population stats)
+  rarityPct: number;
   cardCode: string;
   titleKo: string;
   titleEn: string;
@@ -86,6 +106,7 @@ export interface SajuAnalysis {
   symbols: SymbolExplanation[];
   seunOutlookKo: string;
   mbtiBridgeKo: string | null;
+  deepReading: DeepSajuReading;
   career: CareerInsight;
   fengShui: FengShuiProfile;
 }
@@ -302,14 +323,43 @@ export function analyzeSaju(manse: ManseResult, mbti?: string | null): SajuAnaly
     Math.min(12.5, Number((9.8 - spread * 0.11 - shinsalList.length * 0.65).toFixed(1)))
   );
 
-  // 4. Card Naming
+  // 4. Card Naming (Cute Storybook Guardian Archetype + Easy Korean)
   const dm = manse.dayMaster;
   const tgSpec = TEN_GOD_VISUALS[dominantTenGod];
   const seasonKo = SEASON_KO[monthMeta.season];
   const seasonHanja = SEASON_HANJA[monthMeta.season];
-  const titleKo = `${seasonKo} ${dm.natureKo.split(' ').pop()}의 ${tgSpec.archetypeKo}`;
+  const jeokcheonsu = JEOKCHEONSU_BY_STEM[dm.hanja];
+  const titleKo = `${seasonKo} ${jeokcheonsu.cuteSpiritNameKo}`;
   const titleEn = `THE ${tgSpec.archetypeEn} OF ${dm.avatarTitleEn.split(' ').pop()}`;
   const cardCode = `ARCANA ${dm.hanja}-${seasonHanja} · ${manse.seunYear}`;
+
+  // 4.5 Deep Classical Reading (12-Unseong, Gongmang, Jeokcheonsu, Johu, Current Daeun)
+  const dayUnseong = getTwelveUnseong(dm.hanja, manse.dayPillar.branch);
+  const monthUnseong = getTwelveUnseong(dm.hanja, manse.monthPillar.branch);
+  const gongmangBranches = getGongmangBranches(manse.dayPillar.stem, manse.dayPillar.branch);
+  const presentBranches = pillars.map((p) => p.branch);
+  const hitGongmang = gongmangBranches.filter((gb) => presentBranches.includes(gb));
+  const gongmangNoteKo =
+    hitGongmang.length > 0
+      ? `내 사주 속 공망(${gongmangBranches.join('·')}) 중 '${hitGongmang.join(', ')}' 자리가 비어 있어, 오히려 고정관념을 벗어나 예술·영감·힐링 분야에서 특별한 재능이 열려요.`
+      : `공망(${gongmangBranches.join('·')})이 원국에 비어 있지 않아 현실감이 탄탄하고, 마음먹은 일을 착실히 손에 쥐는 실속형 구조예요.`;
+  const johuGuidanceKo = getJohuGuidance(dm.hanja, manse.monthPillar.branch);
+  const currentDaeun = manse.daeunCycles.find((c) => c.isCurrent) ?? manse.daeunCycles[0] ?? null;
+  const currentDaeunNoteKo = currentDaeun
+    ? `지금 지나고 있는 10년 대운은 ${currentDaeun.startAge}~${currentDaeun.endAge}세 '${currentDaeun.pillar.label}(${currentDaeun.pillar.hangul})' 시기예요. ${ELEMENT_META[currentDaeun.pillar.stemMeta.element].ko}(${ELEMENT_META[currentDaeun.pillar.stemMeta.element].hanja})의 ${TEN_GOD_VISUALS[getTenGod(dm.hanja, currentDaeun.pillar.stem)].ko} 기운이 큰 무대를 열어주고 있어요.`
+    : '10년 대운의 흐름이 차분히 이어지고 있어요.';
+
+  const deepReading: DeepSajuReading = {
+    cuteSpiritNameKo: jeokcheonsu.cuteSpiritNameKo,
+    dayUnseong,
+    monthUnseong,
+    gongmangBranches,
+    gongmangNoteKo,
+    jeokcheonsu,
+    johuGuidanceKo,
+    currentDaeun,
+    currentDaeunNoteKo,
+  };
 
   // 5. Four Arcana Stats
   const clampStat = (n: number) => Math.max(42, Math.min(97, Math.round(n)));
@@ -349,7 +399,7 @@ export function analyzeSaju(manse: ManseResult, mbti?: string | null): SajuAnaly
     },
   ];
 
-  const oneLiner = `${seasonKo}의 ${dm.natureKo} 위에 ${tgSpec.ko}의 칼날과 방패를 품은, 희소 지수 ${rarityIndex} 아르카나`;
+  const oneLiner = `${seasonKo}에 태어난 ${jeokcheonsu.cuteSpiritNameKo} · ${dayUnseong.easyKeyword}과 ${tgSpec.ko}의 반짝이는 매력을 품었어요`;
 
   // 8. Career DLC Insight
   const careerByTenGod: Record<TenGod, { role: string; fields: string[]; wealth: string }> = {
@@ -445,6 +495,7 @@ export function analyzeSaju(manse: ManseResult, mbti?: string | null): SajuAnaly
     symbols,
     seunOutlookKo,
     mbtiBridgeKo: buildMbtiBridge(manse, dominantTenGod, mbti),
+    deepReading,
     career,
     fengShui,
   };

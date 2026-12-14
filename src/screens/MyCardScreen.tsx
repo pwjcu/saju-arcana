@@ -24,7 +24,7 @@ import { TarotFlipCard } from '../components/TarotFlipCard.tsx';
 import { getAnnualPillar } from '../engine/manseEngine.ts';
 import { isSupabaseConfigured } from '../services/supabase.ts';
 import { useAppStore, type UnlockModule } from '../store/useAppStore.ts';
-import { COLORS, RADIUS } from '../theme/tokens.ts';
+import { COLORS, FONT, RADIUS, SHADOW } from '../theme/tokens.ts';
 import { downloadBackCardPngOnWeb, shareTarotCardSummary } from '../utils/cardShare.ts';
 
 const EDITION_YEARS = [2026, 2027, 2028] as const;
@@ -49,7 +49,7 @@ export function MyCardScreen() {
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3200);
+    setTimeout(() => setToastMsg(null), 3400);
   };
 
   const unlocks = unlocksByYear[selectedYear] ?? {
@@ -72,19 +72,19 @@ export function MyCardScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Minimal Header */}
+      {/* Cozy Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.eyebrow}>MY SAJU ARCANA</Text>
-          <Text style={styles.title}>{profile.nickname}님의 아르카나</Text>
+          <Text style={styles.eyebrow}>🌸 나의 사주 꼬마 수호령</Text>
+          <Text style={styles.title}>{profile.nickname}님의 카드</Text>
         </View>
         <Pressable onPress={resetOnboarding} style={styles.editBtn}>
-          <Edit3 size={14} color={COLORS.gold} />
-          <Text style={styles.editBtnText}>정보 수정</Text>
+          <Edit3 size={14} color={COLORS.primary} />
+          <Text style={styles.editBtnText}>생일 바꾸기</Text>
         </Pressable>
       </View>
 
-      {/* Yearly Seun Edition Switcher (해마다 바뀌는 외부 기운 반영) */}
+      {/* Yearly Edition Switcher */}
       <View style={styles.yearRow}>
         {EDITION_YEARS.map((yr) => {
           const seun = getAnnualPillar(yr);
@@ -96,14 +96,14 @@ export function MyCardScreen() {
               style={[styles.yearPill, active && styles.yearPillActive]}
             >
               <Text style={[styles.yearText, active && styles.yearTextActive]}>
-                {yr} · {seun.label}
+                {yr}년 ({seun.hangul})
               </Text>
             </Pressable>
           );
         })}
       </View>
 
-      {/* Main 3D Flip Tarot Card */}
+      {/* Adorable 3D Flip Tarot Card */}
       <TarotFlipCard
         analysis={analysis}
         frontImageUri={generated?.imageUri ?? null}
@@ -111,7 +111,13 @@ export function MyCardScreen() {
         onPressUnlockBack={() => setPaywallTarget('backCard')}
       />
 
-      {/* Generate / Refresh AI Front Art & Share / Export Controls */}
+      {/* Friendly Summary Banner below Card */}
+      <View style={styles.summaryStrip}>
+        <Text style={styles.summaryStripTitle}>✨ {analysis.titleKo}</Text>
+        <Text style={styles.summaryStripDesc}>{analysis.oneLiner}</Text>
+      </View>
+
+      {/* AI Watercolor Art & Share Buttons */}
       <View style={styles.actionStack}>
         <Pressable
           onPress={generateCardForSelectedYear}
@@ -119,14 +125,14 @@ export function MyCardScreen() {
           style={styles.generateBtn}
         >
           {isGeneratingCard ? (
-            <ActivityIndicator size="small" color={COLORS.goldSoft} />
+            <ActivityIndicator size="small" color={COLORS.white} />
           ) : (
-            <Wand2 size={15} color={COLORS.goldSoft} />
+            <Wand2 size={16} color={COLORS.white} />
           )}
           <Text style={styles.generateBtnText}>
             {isGeneratingCard
-              ? 'OpenAI 타로카드 생성 중...'
-              : `${selectedYear}년 세운 반영 AI 앞면 생성`}
+              ? '동화 수채화 그림 그리는 중...'
+              : `${selectedYear}년 AI 수채화 일러스트 새로 그리기`}
           </Text>
         </Pressable>
 
@@ -138,8 +144,8 @@ export function MyCardScreen() {
             }}
             style={styles.shareBtn}
           >
-            <Share2 size={14} color={COLORS.goldSoft} />
-            <Text style={styles.shareBtnText}>카드 공유</Text>
+            <Share2 size={15} color={COLORS.primary} />
+            <Text style={styles.shareBtnText}>카톡·SNS 공유</Text>
           </Pressable>
           <Pressable
             onPress={async () => {
@@ -148,39 +154,42 @@ export function MyCardScreen() {
             }}
             style={styles.shareBtn}
           >
-            <Download size={14} color={COLORS.goldSoft} />
-            <Text style={styles.shareBtnText}>뒷면 PNG 저장</Text>
+            <Download size={15} color={COLORS.primary} />
+            <Text style={styles.shareBtnText}>풀이 카드 저장</Text>
           </Pressable>
         </View>
       </View>
 
-      {toastMsg && <Text style={styles.toastBanner}>✨ {toastMsg}</Text>}
-
+      {toastMsg && <Text style={styles.toastBanner}>🍑 {toastMsg}</Text>}
+      {generated?.errorNotice && (
+        <Text style={styles.noticeBanner}>💡 {generated.errorNotice}</Text>
+      )}
       <Text style={styles.sourceCaption}>
         {isSupabaseConfigured
-          ? '🟢 Supabase + OpenAI 실연동 활성'
-          : '🟡 로컬 프리뷰 모드 (.env 설정 시 OpenAI gpt-image-1 실연동)'}
-        {generated?.errorNotice ? ` · ${generated.errorNotice}` : ''}
+          ? '🟢 서버 연동됨 · AI 수채화 생성 준비 완료'
+          : '🌷 기본 꼬마 수호령 프리뷰 모드'}
       </Text>
 
-      {/* 990 KRW Micro-DLC Section: Career & Feng Shui */}
-      <Text style={styles.sectionTitle}>심화 해독 확장팩 (각 990원)</Text>
+      {/* 990 KRW Micro-DLC Section */}
+      <Text style={styles.sectionTitle}>🎁 더 자세히 보는 맞춤 풀이 (각 990원)</Text>
       <View style={styles.dlcRow}>
         <Pressable
           onPress={() => handleOpenDlc('career')}
           style={[styles.dlcCard, activeDlcTab === 'career' && styles.dlcCardActive]}
         >
           <View style={styles.dlcTop}>
-            <Briefcase size={16} color={COLORS.gold} />
+            <View style={styles.dlcIconWrap}>
+              <Briefcase size={18} color={COLORS.primary} />
+            </View>
             {unlocks.career ? (
-              <Unlock size={13} color={COLORS.emerald} />
+              <Unlock size={15} color={COLORS.emerald} />
             ) : (
-              <Lock size={13} color={COLORS.textMuted} />
+              <Lock size={15} color={COLORS.textMuted} />
             )}
           </View>
-          <Text style={styles.dlcTitle}>직업 · 재물 추천</Text>
+          <Text style={styles.dlcTitle}>직업 · 재물복</Text>
           <Text style={styles.dlcSub}>
-            {unlocks.career ? '해독 완료 · 눌러서 보기' : '990원 · 적성 & 수익 구조'}
+            {unlocks.career ? '열림 · 눌러서 보기' : '990원 · 적성과 돈복'}
           </Text>
         </Pressable>
 
@@ -189,16 +198,18 @@ export function MyCardScreen() {
           style={[styles.dlcCard, activeDlcTab === 'fengShui' && styles.dlcCardActive]}
         >
           <View style={styles.dlcTop}>
-            <Compass size={16} color={COLORS.gold} />
+            <View style={[styles.dlcIconWrap, { backgroundColor: COLORS.bgTintButter }]}>
+              <Compass size={18} color={COLORS.gold} />
+            </View>
             {unlocks.fengShui ? (
-              <Unlock size={13} color={COLORS.emerald} />
+              <Unlock size={15} color={COLORS.emerald} />
             ) : (
-              <Lock size={13} color={COLORS.textMuted} />
+              <Lock size={15} color={COLORS.textMuted} />
             )}
           </View>
-          <Text style={styles.dlcTitle}>풍수 · 개운 점수화</Text>
+          <Text style={styles.dlcTitle}>행운 스타일 · 풍수</Text>
           <Text style={styles.dlcSub}>
-            {unlocks.fengShui ? '해독 완료 · 점수 계산기' : '990원 · 색·물건·방위·지역'}
+            {unlocks.fengShui ? '열림 · 점수 계산기' : '990원 · 색·소품·방위'}
           </Text>
         </Pressable>
       </View>
@@ -207,10 +218,10 @@ export function MyCardScreen() {
       {activeDlcTab === 'career' && unlocks.career && (
         <View style={styles.panel}>
           <View style={styles.panelHeader}>
-            <Sparkles size={15} color={COLORS.gold} />
+            <Sparkles size={16} color={COLORS.primary} />
             <Text style={styles.panelTitle}>{analysis.career.headline}</Text>
           </View>
-          <Text style={styles.roleTag}>최적 포지션 · {analysis.career.archetypeRole}</Text>
+          <Text style={styles.roleTag}>잘 어울리는 역할 · {analysis.career.archetypeRole}</Text>
           <View style={styles.tagWrap}>
             {analysis.career.recommendedFields.map((f) => (
               <View key={f} style={styles.fieldChip}>
@@ -219,17 +230,17 @@ export function MyCardScreen() {
             ))}
           </View>
           <Text style={styles.panelLine}>
-            <Text style={styles.panelStrong}>재물 흐름: </Text>
+            <Text style={styles.panelStrong}>💰 재물복 흐름: </Text>
             {analysis.career.wealthStyle}
           </Text>
           <Text style={styles.panelLine}>
-            <Text style={styles.panelStrong}>보완 조언: </Text>
+            <Text style={styles.panelStrong}>🌷 따뜻한 조언: </Text>
             {analysis.career.cautionTip}
           </Text>
         </View>
       )}
 
-      {/* Unlocked Interactive Feng Shui Scorer Panel */}
+      {/* Unlocked Interactive Feng Shui Panel */}
       {activeDlcTab === 'fengShui' && unlocks.fengShui && (
         <View style={styles.panel}>
           <FengShuiScorer profile={analysis.fengShui} />
@@ -237,7 +248,7 @@ export function MyCardScreen() {
       )}
 
       <Text style={styles.footerDisclaimer}>
-        ※ 해마다 세운(외부 기운)이 달라지므로 연도별 타로카드는 매해 새롭게 변화합니다. 본 분석은 재미와 자기탐구용으로 참고해 주세요.
+        ※ 해마다 바뀌는 세운(올해의 기운)에 맞춰 카드가 달라져요. 마음의 위안과 재미로 즐겨 주세요.
       </Text>
 
       <PaywallModal
@@ -255,225 +266,142 @@ export function MyCardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.bg,
-  },
-  content: {
-    padding: 18,
-    paddingBottom: 36,
-    gap: 14,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  eyebrow: {
-    color: COLORS.gold,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-  },
-  title: {
-    color: COLORS.textPrimary,
-    fontSize: 21,
-    fontWeight: '900',
-    marginTop: 2,
-  },
+  container: { flex: 1, backgroundColor: COLORS.bg },
+  content: { padding: 18, paddingBottom: 40, gap: 14 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  eyebrow: { color: COLORS.primary, fontSize: 12, fontWeight: '800' },
+  title: { color: COLORS.textPrimary, fontSize: FONT.xl, fontWeight: '900', marginTop: 2 },
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    borderWidth: 1,
-    borderColor: COLORS.goldMuted,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.4,
+    borderColor: COLORS.goldBorder,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
     borderRadius: RADIUS.pill,
   },
-  editBtnText: {
-    color: COLORS.goldSoft,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  yearRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+  editBtnText: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
+  yearRow: { flexDirection: 'row', gap: 8 },
   yearPill: {
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.bgElevated,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: COLORS.white,
+    borderWidth: 1.4,
+    borderColor: COLORS.goldMuted,
     alignItems: 'center',
   },
-  yearPillActive: {
-    backgroundColor: 'rgba(226,184,87,0.18)',
-    borderColor: COLORS.gold,
-  },
-  yearText: {
-    color: COLORS.textMuted,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  yearTextActive: {
-    color: COLORS.goldSoft,
-  },
-  actionStack: {
+  yearPillActive: { backgroundColor: COLORS.bgTintPink, borderColor: COLORS.primary },
+  yearText: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '800' },
+  yearTextActive: { color: COLORS.primary },
+  summaryStrip: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.md,
+    borderWidth: 1.4,
+    borderColor: COLORS.goldMuted,
+    padding: 15,
+    gap: 4,
     alignItems: 'center',
-    gap: 8,
   },
-  shareRow: {
+  summaryStripTitle: { color: COLORS.textPrimary, fontSize: 16, fontWeight: '900' },
+  summaryStripDesc: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 19, textAlign: 'center' },
+  actionStack: { alignItems: 'center', gap: 9 },
+  generateBtn: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     width: '100%',
-    maxWidth: 340,
+    maxWidth: 360,
+    backgroundColor: COLORS.primary,
+    paddingVertical: 14,
+    borderRadius: RADIUS.md,
+    ...SHADOW.soft,
   },
+  generateBtnText: { color: COLORS.white, fontSize: FONT.sm, fontWeight: '900' },
+  shareRow: { flexDirection: 'row', gap: 8, width: '100%', maxWidth: 360 },
   shareBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.bgCard,
-    borderWidth: 1,
-    borderColor: COLORS.goldMuted,
-    paddingVertical: 10,
-    borderRadius: RADIUS.md,
-  },
-  shareBtnText: {
-    color: COLORS.goldSoft,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  toastBanner: {
-    color: COLORS.goldSoft,
-    backgroundColor: 'rgba(226,184,87,0.14)',
-    borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    borderRadius: RADIUS.sm,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  generateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: COLORS.bgElevated,
-    borderWidth: 1,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.4,
     borderColor: COLORS.goldBorder,
     paddingVertical: 12,
     borderRadius: RADIUS.md,
   },
-  generateBtnText: {
-    color: COLORS.goldSoft,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  sourceCaption: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-    textAlign: 'center',
-    marginTop: -6,
-  },
-  sectionTitle: {
-    color: COLORS.goldSoft,
+  shareBtnText: { color: COLORS.textPrimary, fontSize: 13, fontWeight: '800' },
+  toastBanner: {
+    color: COLORS.primary,
+    backgroundColor: COLORS.bgTintPink,
+    borderWidth: 1,
+    borderColor: COLORS.primarySoft,
+    borderRadius: RADIUS.sm,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     fontSize: 13,
     fontWeight: '800',
-    marginTop: 6,
+    textAlign: 'center',
   },
-  dlcRow: {
-    flexDirection: 'row',
-    gap: 10,
+  noticeBanner: {
+    color: COLORS.goldSoft,
+    backgroundColor: COLORS.bgTintButter,
+    borderRadius: RADIUS.sm,
+    padding: 10,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: 'center',
   },
+  sourceCaption: { color: COLORS.textMuted, fontSize: 12, textAlign: 'center' },
+  sectionTitle: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '900', marginTop: 4 },
+  dlcRow: { flexDirection: 'row', gap: 10 },
   dlcCard: {
     flex: 1,
-    backgroundColor: COLORS.bgElevated,
+    backgroundColor: COLORS.white,
     borderRadius: RADIUS.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: COLORS.goldMuted,
-    padding: 14,
-    gap: 6,
+    padding: 15,
+    gap: 7,
+    ...SHADOW.soft,
   },
-  dlcCardActive: {
-    borderColor: COLORS.gold,
-    backgroundColor: COLORS.bgCard,
-  },
-  dlcTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  dlcCardActive: { borderColor: COLORS.primary, backgroundColor: '#FFFDFB' },
+  dlcTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dlcIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: COLORS.bgTintPink,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  dlcTitle: {
-    color: COLORS.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  dlcSub: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-  },
+  dlcTitle: { color: COLORS.textPrimary, fontSize: 15, fontWeight: '900' },
+  dlcSub: { color: COLORS.textSecondary, fontSize: 12, fontWeight: '600' },
   panel: {
-    backgroundColor: COLORS.bgElevated,
+    backgroundColor: COLORS.white,
     borderRadius: RADIUS.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: COLORS.goldBorder,
-    padding: 16,
-    gap: 10,
+    padding: 17,
+    gap: 11,
+    ...SHADOW.soft,
   },
-  panelHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  panelTitle: {
-    color: COLORS.goldSoft,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  roleTag: {
-    color: COLORS.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  tagWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
+  panelHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  panelTitle: { color: COLORS.primary, fontSize: 16, fontWeight: '900' },
+  roleTag: { color: COLORS.textPrimary, fontSize: 14, fontWeight: '800' },
+  tagWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   fieldChip: {
-    backgroundColor: 'rgba(226,184,87,0.14)',
+    backgroundColor: COLORS.bgTintPink,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
-  fieldChipText: {
-    color: COLORS.goldSoft,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  panelLine: {
-    color: COLORS.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  panelStrong: {
-    color: COLORS.textPrimary,
-    fontWeight: '800',
-  },
-  footerDisclaimer: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-    textAlign: 'center',
-    lineHeight: 16,
-    marginTop: 4,
-  },
+  fieldChipText: { color: COLORS.primary, fontSize: 12, fontWeight: '800' },
+  panelLine: { color: COLORS.textPrimary, fontSize: 14, lineHeight: 21 },
+  panelStrong: { fontWeight: '900' },
+  footerDisclaimer: { color: COLORS.textMuted, fontSize: 12, textAlign: 'center', lineHeight: 18 },
 });

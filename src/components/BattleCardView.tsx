@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ELEMENT_META } from '../data/myeongriReference.ts';
+import { ELEMENT_META, type FiveElement } from '../data/myeongriReference.ts';
 import type { BattleCard } from '../engine/battleEngine.ts';
-import { COLORS, RADIUS } from '../theme/tokens.ts';
+import { COLORS, RADIUS, SHADOW } from '../theme/tokens.ts';
 
 interface BattleCardViewProps {
   card: BattleCard;
@@ -11,8 +11,17 @@ interface BattleCardViewProps {
   onPress?: () => void;
 }
 
+const ELEMENT_CHIP_STYLES: Record<FiveElement, { bg: string; border: string; text: string }> = {
+  wood: { bg: '#EAF8F1', border: '#AEE1C7', text: '#2E8B5B' },
+  fire: { bg: '#FFEAE6', border: '#F8BCB4', text: '#D65A50' },
+  earth: { bg: '#FFF6DE', border: '#F0D394', text: '#B57B20' },
+  metal: { bg: '#F2EEFF', border: '#D4C7F5', text: '#725CB5' },
+  water: { bg: '#E8F4FF', border: '#B6D9FA', text: '#3A7CC2' },
+};
+
 export function BattleCardView({ card, disabled, selected, onPress }: BattleCardViewProps) {
   const elMeta = ELEMENT_META[card.element];
+  const elStyle = ELEMENT_CHIP_STYLES[card.element];
 
   return (
     <Pressable
@@ -20,7 +29,7 @@ export function BattleCardView({ card, disabled, selected, onPress }: BattleCard
       disabled={disabled}
       style={[
         styles.card,
-        { borderColor: selected ? COLORS.gold : elMeta.color },
+        { borderColor: selected ? COLORS.primary : elStyle.border },
         disabled && styles.cardDisabled,
       ]}
     >
@@ -28,8 +37,8 @@ export function BattleCardView({ card, disabled, selected, onPress }: BattleCard
         <Text style={styles.slotLabel} numberOfLines={1}>
           {card.slotLabelKo}
         </Text>
-        <View style={[styles.elBadge, { backgroundColor: `${elMeta.color}25`, borderColor: elMeta.color }]}>
-          <Text style={[styles.elText, { color: elMeta.color }]}>
+        <View style={[styles.elBadge, { backgroundColor: elStyle.bg, borderColor: elStyle.border }]}>
+          <Text style={[styles.elText, { color: elStyle.text }]}>
             {elMeta.ko}({elMeta.hanja})
           </Text>
         </View>
@@ -45,7 +54,7 @@ export function BattleCardView({ card, disabled, selected, onPress }: BattleCard
       <View style={styles.bottomRow}>
         <View style={styles.skillBadge}>
           <Text style={styles.skillLabel} numberOfLines={1}>
-            {card.skillLabelKo}
+            ✨ {card.skillLabelKo}
           </Text>
         </View>
         <Text style={styles.power}>{card.basePower}</Text>
@@ -59,15 +68,16 @@ export function BattleCardView({ card, disabled, selected, onPress }: BattleCard
 
 const styles = StyleSheet.create({
   card: {
-    width: '48.5%',
-    backgroundColor: COLORS.bgCard,
+    width: '48.4%',
+    backgroundColor: COLORS.white,
     borderRadius: RADIUS.md,
-    borderWidth: 1.2,
-    padding: 11,
+    borderWidth: 1.8,
+    padding: 12,
     gap: 4,
+    ...SHADOW.soft,
   },
   cardDisabled: {
-    opacity: 0.35,
+    opacity: 0.4,
   },
   topRow: {
     flexDirection: 'row',
@@ -77,57 +87,57 @@ const styles = StyleSheet.create({
   },
   slotLabel: {
     color: COLORS.textMuted,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     flex: 1,
   },
   elBadge: {
     borderWidth: 1,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
   },
   elText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
   name: {
     color: COLORS.textPrimary,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 14,
+    fontWeight: '900',
     marginTop: 2,
   },
   subtitle: {
     color: COLORS.textSecondary,
-    fontSize: 11,
+    fontSize: 12,
   },
   bottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: 5,
   },
   skillBadge: {
-    backgroundColor: 'rgba(226,184,87,0.14)',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    backgroundColor: COLORS.bgTintButter,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: RADIUS.pill,
     maxWidth: '68%',
   },
   skillLabel: {
     color: COLORS.goldSoft,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
   },
   power: {
-    color: COLORS.goldSoft,
-    fontSize: 18,
+    color: COLORS.primary,
+    fontSize: 20,
     fontWeight: '900',
   },
   skillDesc: {
-    color: COLORS.textMuted,
-    fontSize: 10,
-    lineHeight: 14,
+    color: COLORS.textSecondary,
+    fontSize: 11,
+    lineHeight: 15,
     marginTop: 2,
   },
 });

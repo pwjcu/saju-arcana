@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check, Crown, Lock, X } from 'lucide-react-native';
 import type { UnlockModule } from '../store/useAppStore.ts';
-import { COLORS, RADIUS } from '../theme/tokens.ts';
+import { COLORS, FONT, RADIUS, SHADOW } from '../theme/tokens.ts';
 
 interface PaywallModalProps {
   visible: boolean;
@@ -17,18 +17,18 @@ const MODULE_COPY: Record<
   { title: string; desc: string; price: string }
 > = {
   backCard: {
-    title: '타로카드 뒷면 완전 해독',
-    desc: '핵심 무기(십성·신살의 양면성), 올해 세운 돌파 전략, 사주×MBTI 반전 인사이트를 모두 해제합니다.',
+    title: '뒷면 상세 풀이 전부 열기',
+    desc: '지금 지나가는 10년 대운 흐름, 숨은 재능(공망), 올해 돌파 전략, 사주×MBTI 풀이까지 모두 확인해요.',
     price: '990원',
   },
   career: {
-    title: '직업 · 재물 커리어 리포트',
-    desc: '내 원국에 최적화된 직군, 돈이 모이는 재물 구조, 번아웃 방지 파트너 성향을 분석합니다.',
+    title: '직업 · 재물복 풀이 열기',
+    desc: '내 사주와 잘 맞는 일, 돈이 잘 모이는 재물 스타일, 함께하면 좋은 파트너 성향을 쉽게 알려드려요.',
     price: '990원',
   },
   fengShui: {
-    title: '풍수 · 개운 스타일 점수화',
-    desc: '옷 색깔·방위·행운 소품·추천 지역을 직접 조합해 실시간 사주 싱크로율 점수를 확인합니다.',
+    title: '행운 스타일 · 풍수 점수 열기',
+    desc: '오늘 입는 옷 색깔·방위·행운 소품·잘 맞는 동네를 톡톡 눌러 내 사주와의 행운 점수를 확인해요.',
     price: '990원',
   },
 };
@@ -48,58 +48,52 @@ export function PaywallModal({
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={styles.badge}>
-              <Crown size={14} color={COLORS.gold} />
-              <Text style={styles.badgeText}>{targetYear}년 에디션 해독</Text>
+              <Crown size={14} color={COLORS.primary} />
+              <Text style={styles.badgeText}>{targetYear}년 에디션 풀이</Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={12}>
-              <X size={20} color={COLORS.textMuted} />
+            <Pressable onPress={onClose} hitSlop={14} style={styles.closeBtn}>
+              <X size={20} color={COLORS.textSecondary} />
             </Pressable>
           </View>
 
           <Text style={styles.title}>{single.title}</Text>
           <Text style={styles.desc}>{single.desc}</Text>
 
-          {/* Option 1: Single 990 KRW */}
-          <Pressable
-            onPress={() => onPurchase(requestedModule)}
-            style={styles.singleOption}
-          >
+          <Pressable onPress={() => onPurchase(requestedModule)} style={styles.singleOption}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.optionTitle}>단건 해독 열기</Text>
+              <Text style={styles.optionTitle}>이 풀이만 가볍게 열기</Text>
               <Text style={styles.optionSub}>{single.title} 1종</Text>
             </View>
             <View style={styles.priceBadge}>
-              <Lock size={12} color={COLORS.goldSoft} />
+              <Lock size={13} color={COLORS.primary} />
               <Text style={styles.priceText}>{single.price}</Text>
             </View>
           </Pressable>
 
-          {/* Option 2: Recommended All-In-One Pass */}
-          <Pressable
-            onPress={() => onPurchase('allInOne')}
-            style={styles.bundleOption}
-          >
+          <Pressable onPress={() => onPurchase('allInOne')} style={styles.bundleOption}>
             <View style={styles.recommendTag}>
-              <Text style={styles.recommendTagText}>BEST · 20% 할인</Text>
+              <Text style={styles.recommendTagText}>🍑 가장 인기 · 20% 할인</Text>
             </View>
             <View style={styles.bundleTop}>
-              <Text style={styles.bundleTitle}>올인원 완전 해독 패스</Text>
+              <Text style={styles.bundleTitle}>올인원 전체 풀이 패스</Text>
               <Text style={styles.bundlePrice}>2,400원</Text>
             </View>
             <View style={styles.checkList}>
-              {['뒷면 핵심 상징 & 세운 완전 해독', '직업·재물 커리어 리포트', '풍수·스타일링 실시간 점수 계산기'].map(
-                (item) => (
-                  <View key={item} style={styles.checkRow}>
-                    <Check size={13} color={COLORS.bg} />
-                    <Text style={styles.checkText}>{item}</Text>
-                  </View>
-                )
-              )}
+              {[
+                '뒷면 10년 대운·공망·세운 전체 풀이',
+                '직업·재물복 맞춤 리포트',
+                '옷 색·방위·소품 실시간 풍수 점수표',
+              ].map((item) => (
+                <View key={item} style={styles.checkRow}>
+                  <Check size={14} color={COLORS.white} />
+                  <Text style={styles.checkText}>{item}</Text>
+                </View>
+              ))}
             </View>
           </Pressable>
 
           <Text style={styles.footnote}>
-            ※ 현재 로컬 데모 모드에서는 결제 시뮬레이션으로 즉시 잠금이 해제됩니다. (실출시 시 StoreKit / Play Billing 연동)
+            ※ 미리보기 버전에서는 버튼을 누르면 체험용으로 바로 열립니다.
           </Text>
         </View>
       </View>
@@ -110,17 +104,18 @@ export function PaywallModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(4, 7, 15, 0.8)',
+    backgroundColor: 'rgba(58, 40, 34, 0.45)',
     justifyContent: 'center',
     padding: 20,
   },
   sheet: {
     backgroundColor: COLORS.bgElevated,
     borderRadius: RADIUS.lg,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: COLORS.goldBorder,
-    padding: 20,
-    gap: 12,
+    padding: 22,
+    gap: 14,
+    ...SHADOW.card,
   },
   header: {
     flexDirection: 'row',
@@ -131,42 +126,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(226,184,87,0.14)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    backgroundColor: COLORS.bgTintPink,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: RADIUS.pill,
   },
   badgeText: {
-    color: COLORS.goldSoft,
-    fontSize: 11,
-    fontWeight: '700',
+    color: COLORS.primary,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  closeBtn: {
+    padding: 4,
   },
   title: {
     color: COLORS.textPrimary,
-    fontSize: 19,
-    fontWeight: '800',
+    fontSize: 21,
+    fontWeight: '900',
   },
   desc: {
     color: COLORS.textSecondary,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: FONT.sm,
+    lineHeight: 21,
   },
   singleOption: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.bgCard,
-    borderWidth: 1,
-    borderColor: COLORS.goldMuted,
+    borderWidth: 1.5,
+    borderColor: COLORS.goldBorder,
     borderRadius: RADIUS.md,
-    padding: 14,
+    padding: 16,
   },
   optionTitle: {
     color: COLORS.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: FONT.md,
+    fontWeight: '800',
   },
   optionSub: {
-    color: COLORS.textMuted,
+    color: COLORS.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
@@ -174,33 +172,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    borderWidth: 1,
-    borderColor: COLORS.goldBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    backgroundColor: COLORS.white,
+    borderWidth: 1.2,
+    borderColor: COLORS.primarySoft,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
     borderRadius: RADIUS.pill,
   },
   priceText: {
-    color: COLORS.goldSoft,
-    fontSize: 13,
-    fontWeight: '800',
+    color: COLORS.primary,
+    fontSize: FONT.sm,
+    fontWeight: '900',
   },
   bundleOption: {
-    backgroundColor: COLORS.gold,
+    backgroundColor: COLORS.primary,
     borderRadius: RADIUS.md,
-    padding: 16,
-    gap: 8,
+    padding: 18,
+    gap: 9,
+    ...SHADOW.soft,
   },
   recommendTag: {
     alignSelf: 'flex-start',
-    backgroundColor: COLORS.bg,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: RADIUS.pill,
   },
   recommendTagText: {
-    color: COLORS.goldSoft,
-    fontSize: 10,
+    color: COLORS.white,
+    fontSize: 11,
     fontWeight: '800',
   },
   bundleTop: {
@@ -209,32 +209,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bundleTitle: {
-    color: COLORS.bg,
-    fontSize: 16,
-    fontWeight: '800',
+    color: COLORS.white,
+    fontSize: 17,
+    fontWeight: '900',
   },
   bundlePrice: {
-    color: COLORS.bg,
-    fontSize: 18,
+    color: COLORS.white,
+    fontSize: 20,
     fontWeight: '900',
   },
   checkList: {
-    gap: 4,
+    gap: 5,
   },
   checkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   checkText: {
-    color: '#1A1405',
-    fontSize: 12,
+    color: '#FFF8F5',
+    fontSize: 13,
     fontWeight: '700',
   },
   footnote: {
     color: COLORS.textMuted,
-    fontSize: 11,
+    fontSize: 12,
     textAlign: 'center',
-    marginTop: 2,
   },
 });

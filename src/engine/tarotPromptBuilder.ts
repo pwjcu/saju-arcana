@@ -1,6 +1,6 @@
-// Locked Art Nouveau × East Asian Gold-Leaf Tarot Prompt Builder
-// Faithfully reproduces the verified visual DNA of 안개의 가시 수호자.png
-// while layering Annual Seun (해마다 바뀌는 세운) and Zodiac Animal (띠).
+// Cozy Studio Ghibli × Pastel Fairy-Tale Watercolor Tarot Prompt Builder
+// Transforms every Saju chart into an irresistibly cute, warm storybook guardian tarot card
+// featuring the user's Day Master chibi spirit + Zodiac animal companion + Annual Seun weather.
 
 import { ELEMENT_META, TEN_GOD_VISUALS, type FiveElement } from '../data/myeongriReference.ts';
 import type { SajuAnalysis } from './sajuAnalyzer.ts';
@@ -13,66 +13,73 @@ export interface TarotPromptPayload {
     bottomLeft: string;
     bottomRight: string;
   };
-  stylePresetId: 'art-nouveau-gold-v1';
+  stylePresetId: 'cozy-pastel-watercolor-v2';
 }
 
-const ELEMENT_SCENE_EN: Readonly<Record<FiveElement, string>> = {
-  wood: 'ancient emerald roots and sprouting luminous branches weaving around the base',
-  fire: 'glowing rivers of amber fire and curling crimson flames radiating warmth from the outer ring',
-  earth: 'a circular ancient stone embankment and weathered granite cliffs cradling the center',
-  metal: 'gleaming silver-steel monoliths and sharp frosted metallic rays framing the horizon',
-  water: 'a deep reflective midnight pool swirling with silver mist and rising vapor',
+const CUTE_ELEMENT_SCENE_EN: Readonly<Record<FiveElement, string>> = {
+  wood: 'a sunlit pastel meadow with tiny blooming clover, soft moss stepping stones, and gentle sprouting leaves',
+  fire: 'cozy floating warm golden lanterns, gentle campfire sparkles, and soft peach sunset clouds',
+  earth: 'an adorable miniature mossy stone pond garden and warm sunlit ceramic stepping stones',
+  metal: 'sparkling pastel crystal wind-chimes, pearl ribbons, and dreamy silver starlight dust',
+  water: 'a tranquil sky-blue mirror pond with fluffy rising mist clouds and glowing lotus petals',
 };
 
-const SEUN_ATMOSPHERE_EN: Readonly<Record<FiveElement, string>> = {
-  wood: 'rising emerald aurora winds and drifting golden spring petals signaling new growth',
-  fire: 'dramatic solar-crimson twilight flames and warm golden embers illuminating the outer sky',
-  earth: 'gilded mountain mist and amber celestial dust grounding the horizon',
-  metal: 'crisp silver starlight, frost constellations, and razor-clear moonlight',
-  water: 'deep obsidian-indigo rain clouds, glowing celestial tides, and ethereal mist',
+const CUTE_SEUN_SKY_EN: Readonly<Record<FiveElement, string>> = {
+  wood: 'a breezy pastel mint-and-cream spring sky with floating cherry blossom petals',
+  fire: 'a warm apricot-peach and butter-gold sunset sky glowing with cozy starlight',
+  earth: 'a honey-cream afternoon sky with puffy cotton-candy clouds',
+  metal: 'a dreamy pastel lavender-and-pearl twilight sky with twinkling silver stars',
+  water: 'a serene baby-blue aurora sky with glowing crescent moon and gentle mist',
+};
+
+const CUTE_TENGOD_PROP_EN: Readonly<Record<string, string>> = {
+  편관: 'wearing a tiny cute silver star-thorn crown and hugging a protective crystal shield that sparkles gently (symbolizing resilience and inner strength without any scary or violent elements)',
+  정관: 'wearing a dainty miniature golden ribbon crown and holding a cozy balance charm',
+  식신: 'holding a pastel teacup overflowing with glowing starlight flowers and musical notes',
+  상관: 'surrounded by playful shimmering rainbow bubbles and floating watercolor paint sparkles',
+  편재: 'holding a cute gilded pocket compass and floating lucky golden clover coins',
+  정재: 'hugging a tiny embroidered lucky silk pouch and shiny golden key',
+  편인: 'wearing a cozy wizard beret with a tiny sleepy pastel owl perched nearby and floating storybook pages',
+  정인: 'wrapped in a fluffy warm cream shawl holding a glowing honey lantern',
+  비견: 'standing cheerfully with a fluttering pastel banner and twin lucky star charms',
+  겁재: 'leaping joyfully surrounded by bright peach confetti sparks and twin ribbon streamers',
 };
 
 export function buildTarotCardPrompt(analysis: SajuAnalysis): TarotPromptPayload {
-  const { manse, dominantTenGod, strongestElement, supportElement, titleEn } = analysis;
+  const { manse, dominantTenGod, strongestElement, supportElement, titleEn, deepReading } = analysis;
   const dm = manse.dayMaster;
   const tgSpec = TEN_GOD_VISUALS[dominantTenGod];
   const seunEl = manse.seunPillar.stemMeta.element;
 
-  // 4 corner circular gold medallions mirroring 안개의 가시 수호자.png layout:
-  // TL = Day Master element, TR = Birth Year Zodiac Animal (띠), BL = Annual Seun energy, BR = Dominant Ten God/Shinsal
   const cornerMedallions = {
-    topLeft: dm.cornerMotifEn,
-    topRight: manse.yearPillar.branchMeta.zodiacMotifEn,
-    bottomLeft: `${manse.seunPillar.stemMeta.cornerMotifEn} (${manse.seunYear} Seun)`,
-    bottomRight: tgSpec.cornerMotifEn,
+    topLeft: `cute pastel watercolor ${ELEMENT_META[dm.element].ko} elemental charm`,
+    topRight: `adorable chibi baby ${manse.zodiacAnimalEn} medallion`,
+    bottomLeft: `cozy ${manse.seunYear} ${manse.seunPillar.branchMeta.zodiacEn} lucky emblem`,
+    bottomRight: `storybook ${tgSpec.archetypeEn.toLowerCase()} charm`,
   };
 
-  const physicalInteraction = [
-    `The scene beneath the figure features ${manse.monthPillar.branchMeta.envVisualEn}, combined with ${ELEMENT_SCENE_EN[strongestElement]}.`,
-    `Surrounding the outer edge, ${ELEMENT_SCENE_EN[supportElement]} interacts dynamically with the center, creating rising steam, sparks, or ethereal shimmer.`,
-    `In the upper sky, ${SEUN_ATMOSPHERE_EN[seunEl]} reflects the external influence of the year ${manse.seunYear} (${manse.seunPillar.label}, Year of the ${manse.seunPillar.branchMeta.zodiacEn}), while subtle spectral echoes of a ${manse.zodiacAnimalEn} guardian motif appear carved into the base.`,
-  ].join(' ');
-
   const imagePrompt = [
-    'Create a vertical 2:3 collectible mystical tarot card illustration in a fusion of Alphonse Mucha Art Nouveau linework, intricate East Asian gold-leaf fine art, and atmospheric dark fantasy painting.',
+    'Create a vertical 2:3 irresistibly cute, heartwarming collectible tarot card illustration in Studio Ghibli-inspired hand-painted pastel watercolor and soft gouache storybook style.',
     '',
-    `[Central Figure — Day Master ${dm.hanja} (${ELEMENT_META[dm.element].ko}) & ${tgSpec.ko}]`,
-    `At the center rises ${dm.avatarVisualEn}. Its posture is stoic, dignified, and magnetic, ${tgSpec.visualDualEn}. Avoid graphic gore or literal blood; depict any scars strictly as luminous crimson ruby-like kintsugi cracks and metallic light.`,
+    `[Center Cute Guardian Spirit — Day Master ${dm.hanja} & ${manse.zodiacAnimalEn} Companion]`,
+    `At the center is ${deepReading.jeokcheonsu.cuteSpiritVisualEn}, ${CUTE_TENGOD_PROP_EN[dominantTenGod] ?? 'holding a glowing lucky charm'}.`,
+    `Right beside the little spirit sits a tiny, super cute baby ${manse.zodiacAnimalEn} animal friend looking up happily.`,
+    'Warm pastel lighting, soft rosy cheeks, sparkling gentle eyes, cozy healing atmosphere. Strictly NO dark horror, NO blood, NO scary imagery.',
     '',
-    `[Five Elements Landscape & ${manse.seunYear} Annual Seun]`,
-    physicalInteraction,
+    `[Storybook Landscape & ${manse.seunYear} Seasonal Atmosphere]`,
+    `The setting combines ${CUTE_ELEMENT_SCENE_EN[strongestElement]} with gentle touches of ${CUTE_ELEMENT_SCENE_EN[supportElement]} in the background, beneath ${CUTE_SEUN_SKY_EN[seunEl]} celebrating the year ${manse.seunYear}.`,
     '',
-    '[Locked Tarot Card Frame & Typography]',
-    'Ornate antique gold-leaf Art Nouveau rectangular border decorated with delicate ginkgo leaves and blooming plum branches against a deep obsidian-navy backing.',
-    `At the top center emblem, place ONLY the single bold golden calligraphy Hanja character "${dm.hanja}" inside a circular gold crest.`,
-    `Place four ornate circular gold-framed medallions in the four corners: top-left depicting ${cornerMedallions.topLeft}; top-right depicting ${cornerMedallions.topRight}; bottom-left depicting ${cornerMedallions.bottomLeft}; bottom-right depicting ${cornerMedallions.bottomRight}.`,
-    `At the bottom curved dark-navy gold-trimmed banner ribbon, render ONLY clean serif uppercase English text: "${titleEn}". NO Korean text, NO other random Chinese characters anywhere else on the card.`,
-    'Museum-grade tarot card print detail, dramatic chiaroscuro warm-vs-cool lighting, subtle metallic gold-leaf sheen.',
+    '[Cozy Pastel Tarot Frame & Clean Typography]',
+    'Warm milk-tea cream and delicate honey-gold scalloped storybook frame decorated with tiny peach blossoms, ginkgo leaves, and twinkling stars.',
+    `At the top center circular cream-and-gold crest, display ONLY the single elegant golden calligraphy character "${dm.hanja}".`,
+    `In the four corners, place four tiny circular watercolor charms: top-left ${cornerMedallions.topLeft}; top-right ${cornerMedallions.topRight}; bottom-left ${cornerMedallions.bottomLeft}; bottom-right ${cornerMedallions.bottomRight}.`,
+    `At the bottom pastel cream ribbon banner, render ONLY clean soft-gold serif uppercase English text: "${titleEn}". NO Korean text, NO extra cluttered text anywhere else on the card.`,
+    'Soft watercolor paper grain, luminous pastel peach, butter-cream, lavender, and sky-blue harmony, ultra charming and gift-worthy.',
   ].join('\n');
 
   return {
     imagePrompt,
     cornerMedallions,
-    stylePresetId: 'art-nouveau-gold-v1',
+    stylePresetId: 'cozy-pastel-watercolor-v2',
   };
 }
